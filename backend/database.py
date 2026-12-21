@@ -22,8 +22,14 @@ def get_connection() -> sqlite3.Connection:
 
 
 def init_db(force_reseed: bool = False) -> None:
-    """Create tables and seed product data from CSV when empty."""
+    """Create tables and synchronize product data when the CSV row count changes."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if not CSV_PATH.exists():
+        raise FileNotFoundError(f"Dataset CSV tidak ditemukan: {CSV_PATH}")
+
+    with CSV_PATH.open("r", encoding="utf-8", newline="") as f:
+        source_count = sum(1 for _ in csv.DictReader(f))
+
     with get_connection() as conn:
         conn.executescript(
             """
@@ -53,7 +59,7 @@ def init_db(force_reseed: bool = False) -> None:
         )
 
         existing_count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-        if force_reseed or existing_count == 0:
+        if force_reseed or existing_count != source_count:
             seed_from_csv(conn)
 
 
@@ -62,7 +68,6 @@ def seed_from_csv(conn: sqlite3.Connection) -> int:
     if not CSV_PATH.exists():
         raise FileNotFoundError(f"Dataset CSV tidak ditemukan: {CSV_PATH}")
 
-    conn.execute("DELETE FROM products")
     rows: list[tuple[Any, ...]] = []
     with CSV_PATH.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
@@ -86,9 +91,25 @@ def seed_from_csv(conn: sqlite3.Connection) -> int:
         """
         INSERT INTO products (id, nama, kategori, subkategori, brand, ukuran, harga, stok, deskripsi, tags)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            nama = excluded.nama,
+            kategori = excluded.kategori,
+            subkategori = excluded.subkategori,
+            brand = excluded.brand,
+            ukuran = excluded.ukuran,
+            harga = excluded.harga,
+            stok = excluded.stok,
+            deskripsi = excluded.deskripsi,
+            tags = excluded.tags
         """,
         rows,
     )
+    product_ids = [row[0] for row in rows]
+    if product_ids:
+        placeholders = ",".join("?" for _ in product_ids)
+        conn.execute(f"DELETE FROM products WHERE id NOT IN ({placeholders})", product_ids)
+    else:
+        conn.execute("DELETE FROM products")
     conn.commit()
     return len(rows)
 

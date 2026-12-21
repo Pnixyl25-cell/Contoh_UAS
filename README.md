@@ -1,7 +1,7 @@
 # AI Prediktif: Rekomendasi Barang Serupa
 
 Implementasi modul **Substitution Demand Predictor** untuk skenario toko swalayan, dengan fokus tepat pada **4 komponen inti**:
-1. **Database (menggunakan dataset)** — SQLite (`data/store.db`) yang otomatis di-*seed* dari `data/products.csv` (72 produk swalayan Indonesia, 16 produk sengaja diset `stok = 0`).
+1. **Database (menggunakan dataset)** — SQLite (`data/store.db`) yang otomatis di-*seed* dari `data/products.csv` (200 produk swalayan Indonesia). Jumlah produk di SQLite otomatis diselaraskan dengan jumlah baris CSV saat aplikasi dijalankan.
 2. **AI Rekomendasi** — `backend/recommender.py` menggunakan **TF-IDF (smoothed IDF, L2 normalization) + Cosine Similarity** digabung dengan **Price Proximity Score** (default bobot `65%` konten, `35%` harga, toleransi harga `±25%`).
 3. **UI Katalog & Panel Rekomendasi AI** — Pencarian, filter kategori, filter **"Hanya Stok Habis"**, slider eksperimen bobot AI (**RQ 03**), serta perbandingan AI vs Acak (**RQ 02**).
 4. **Keranjang Belanja** — Persisten di SQLite, validasi stok real-time, dan penanda otomatis untuk produk yang ditambahkan sebagai **Substitusi AI**.
@@ -21,7 +21,7 @@ Lalu buka browser di:
 http://127.0.0.1:8000
 ```
 
-Jika kamu mengubah/mengganti file `data/products.csv`, jalankan dengan flag `--reseed`:
+Jika jumlah produk di `data/products.csv` berubah, database otomatis diselaraskan saat aplikasi dimulai. Untuk memuat ulang seluruh isi setelah mengubah data tetapi jumlah baris tetap sama, jalankan dengan flag `--reseed`:
 ```powershell
 python backend/app.py --reseed
 ```
@@ -36,7 +36,7 @@ ai-prediktif-rekomendasi/
 │   ├── database.py      # SQLite + seeding dari dataset CSV + keranjang
 │   └── recommender.py   # Model AI TF-IDF + Cosine Similarity + Price Proximity
 ├── data/
-│   └── products.csv     # Dataset 72 produk toko swalayan
+│   └── products.csv     # Dataset 200 produk toko swalayan
 ├── static/
 │   ├── index.html       # Antarmuka katalog, modal AI, dan drawer keranjang
 │   ├── styles.css       # Styling responsif tema biru (#00578A)

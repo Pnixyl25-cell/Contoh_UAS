@@ -326,6 +326,25 @@ body {
   gap: 16px;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 24px 0 32px;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-indicator {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .product-card {
   background: var(--surface);
   border: 1px solid var(--border);

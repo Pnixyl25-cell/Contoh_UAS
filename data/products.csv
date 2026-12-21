@@ -71,3 +71,131 @@ id,nama,kategori,subkategori,brand,ukuran,harga,stok,deskripsi,tags
 70,Deterjen Attack Jaz1 Cair 700ml,Perawatan & Kebersihan,Deterjen Cair,Attack,700ml,19500,22,Deterjen cair perontok noda praktis lembut di tangan harum,deterjen cair cuci baju refill 700ml kebersihan
 71,Deterjen So Klin Liquid 700ml,Perawatan & Kebersihan,Deterjen Cair,So Klin,700ml,18500,20,Deterjen cair konsentrat antibakteri wangi tahan lama hemat,deterjen cair cuci baju refill 700ml kebersihan
 72,Deterjen Gentle Gen Cair 700ml,Perawatan & Kebersihan,Deterjen Cair,Gentle Gen,700ml,20500,15,Deterjen cair tumbuhan lembut di tangan efektif angkat noda,deterjen cair cuci baju refill 700ml kebersihan
+73,Beras Setra Ramos Premium 10kg,Beras & Bahan Pokok,Beras Putih,Setra Ramos,10kg,145000,12,Beras putih pulen premium untuk konsumsi keluarga,beras putih pulen 10kg nasi pokok
+74,Beras Pandan Wangi Cap Koki 2kg,Beras & Bahan Pokok,Beras Putih,Topi Koki,2kg,32500,20,Beras pandan wangi pulen dalam kemasan praktis,beras putih pandan wangi 2kg nasi
+75,Beras Merah Organik 1kg,Beras & Bahan Pokok,Beras Merah,Daily Home,1kg,28500,8,Beras merah organik berserat tinggi untuk menu sehat,beras merah organik serat 1kg sehat
+76,Beras Ketan Putih Rose Brand 1kg,Beras & Bahan Pokok,Beras Ketan,Rose Brand,1kg,19500,14,Beras ketan putih pilihan untuk kue tradisional,beras ketan putih 1kg kue
+77,Gula Pasir Gulaku Premium 500g,Beras & Bahan Pokok,Gula Pasir,Gulaku,500g,9500,0,Gula pasir putih kristal untuk minuman dan kue,gula pasir putih 500g pemanis
+78,Gula Merah Aren Curah 500g,Beras & Bahan Pokok,Gula Merah,Organik,500g,22000,11,Gula aren alami untuk minuman dan masakan tradisional,gula merah aren 500g alami masakan
+79,Tepung Terigu Cakra Kembar 1kg,Beras & Bahan Pokok,Tepung Terigu,Bogasari,1kg,14500,18,Tepung protein tinggi untuk roti dan mie rumahan,tepung terigu protein tinggi 1kg roti
+80,Tepung Beras Rose Brand 500g,Beras & Bahan Pokok,Tepung Beras,Rose Brand,500g,8500,17,Tepung beras putih untuk kue dan gorengan,tepung beras putih 500g kue
+81,Tepung Tapioka Sagu Tani 500g,Beras & Bahan Pokok,Tepung Tapioka,Sagu Tani,500g,8000,22,Tepung tapioka halus untuk pempek dan camilan,tepung tapioka 500g pempek
+82,Tepung Maizena Maizenaku 150g,Beras & Bahan Pokok,Tepung Maizena,Maizenaku,150g,7500,13,Tepung maizena untuk mengentalkan saus dan sup,tepung maizena 150g saus
+83,Garam Halus Dolphin 500g,Beras & Bahan Pokok,Garam,Dolphin,500g,5000,24,Garam meja halus untuk kebutuhan memasak sehari-hari,garam halus 500g dapur
+84,Kacang Hijau Pilihan 500g,Beras & Bahan Pokok,Kacang-kacangan,Cap Tani,500g,14500,10,Kacang hijau pilihan untuk bubur dan minuman,kacang hijau 500g bubur
+85,Kacang Tanah Kupas 500g,Beras & Bahan Pokok,Kacang-kacangan,Cap Tani,500g,18000,15,Kacang tanah kupas untuk bumbu dan camilan,kacang tanah kupas 500g
+86,Sagu Mutiara Cap Dua Naga 250g,Beras & Bahan Pokok,Bahan Kue,Dua Naga,250g,9000,9,Sagu mutiara untuk kolak dan hidangan penutup,sagu mutiara 250g kolak
+87,Jagung Pipil Kering 500g,Beras & Bahan Pokok,Bahan Pokok,Cap Tani,500g,12000,16,Jagung pipil kering untuk campuran masakan dan bubur,jagung pipil kering 500g
+88,Mi Telur Cap 3 Ayam 200g,Beras & Bahan Pokok,Bahan Pokok,Cap 3 Ayam,200g,9500,19,Mi telur kering untuk sajian praktis keluarga,mi telur kering 200g bahan pokok
+89,Minyak Goreng Bimoli Botol 1L,Minyak & Bumbu,Minyak Goreng,Bimoli,1L,19500,0,Minyak goreng sawit jernih untuk menggoreng dan menumis,minyak goreng sawit botol 1L
+90,Minyak Goreng Tropical Pouch 1L,Minyak & Bumbu,Minyak Goreng,Tropical,1L,18500,28,Minyak goreng dua kali penyaringan kemasan ekonomis,minyak goreng sawit pouch 1L
+91,Minyak Goreng Sania Botol 2L,Minyak & Bumbu,Minyak Goreng,Sania,2L,37500,16,Minyak sawit kemasan botol untuk kebutuhan dapur,minyak goreng sawit botol 2L
+92,Minyak Kelapa Barco 1L,Minyak & Bumbu,Minyak Goreng,Barco,1L,52000,7,Minyak kelapa murni untuk memasak dan menumis,minyak kelapa 1L masak
+93,Kecap Manis Bango Botol 275ml,Minyak & Bumbu,Kecap Manis,Bango,275ml,14500,18,Kecap manis kedelai hitam untuk masakan nusantara,kecap manis 275ml kedelai bumbu
+94,Kecap Manis ABC Botol 275ml,Minyak & Bumbu,Kecap Manis,ABC,275ml,12500,0,Kecap manis gurih untuk nasi goreng dan sate,kecap manis 275ml bumbu
+95,Kecap Asin Lee Kum Kee 150ml,Minyak & Bumbu,Kecap Asin,Lee Kum Kee,150ml,18000,12,Kecap asin gurih untuk tumisan dan marinasi,kecap asin 150ml masakan
+96,Saus Sambal Indofood Botol 335ml,Minyak & Bumbu,Saus Sambal,Indofood,335ml,14000,21,Saus cabai pedas pelengkap gorengan dan hidangan,saus sambal botol 335ml pedas
+97,Saus Tomat ABC Botol 335ml,Minyak & Bumbu,Saus Tomat,ABC,335ml,13500,16,Saus tomat manis untuk kentang goreng dan masakan,saus tomat botol 335ml
+98,Saus Tiram Saori 270ml,Minyak & Bumbu,Saus Tiram,Saori,270ml,15500,17,Saus tiram gurih untuk aneka tumisan,saus tiram 270ml tumis
+99,Mayones Maestro Original 100g,Minyak & Bumbu,Mayones,Maestro,100g,9500,14,Mayones lembut untuk salad dan isian roti,mayones original 100g salad
+100,Santan Kara Cair 200ml,Minyak & Bumbu,Santan,Kara,200ml,8500,0,Santan kelapa siap pakai untuk masakan dan kue,santan kelapa 200ml masakan
+101,Bumbu Racik Indofood Nasi Goreng 20g,Minyak & Bumbu,Bumbu Instan,Indofood,20g,3500,26,Bumbu praktis nasi goreng dengan racikan rempah,bumbu nasi goreng instan 20g
+102,Bumbu Rendang Indofood 50g,Minyak & Bumbu,Bumbu Instan,Indofood,50g,6500,22,Bumbu rendang siap pakai dengan rempah pilihan,bumbu rendang instan 50g
+103,Kaldu Ayam Royco 100g,Minyak & Bumbu,Kaldu,Masako,100g,6500,20,Kaldu ayam bubuk untuk penyedap masakan keluarga,kaldu ayam bubuk 100g penyedap
+104,Lada Putih Bubuk Ladaku 35g,Minyak & Bumbu,Bumbu Kering,Ladaku,35g,5500,19,Lada putih bubuk harum untuk masakan dan sup,lada putih bubuk 35g rempah
+105,Indomie Mi Goreng Pedas 5pcs,Mie & Makanan Instan,Mie Goreng Instan,Indomie,5x85g,16000,0,Mi instan goreng pedas dengan bumbu gurih,mi instan goreng pedas 5pcs
+106,Mie Sedaap Korean Spicy Chicken 5pcs,Mie & Makanan Instan,Mie Goreng Instan,Mie Sedaap,5x87g,17500,24,Mi goreng pedas ala Korea dengan taburan nori,mi instan goreng pedas korea 5pcs
+107,Supermi Mi Goreng Ayam Panggang 5pcs,Mie & Makanan Instan,Mie Goreng Instan,Supermi,5x80g,15000,18,Mi goreng rasa ayam panggang untuk santapan praktis,mi goreng ayam 5pcs instan
+108,Sarimi Mi Goreng Isi 2 5pcs,Mie & Makanan Instan,Mie Goreng Instan,Sarimi,5x125g,18500,16,Mi goreng porsi besar dengan rasa gurih,mi goreng porsi besar 5pcs
+109,Indomie Mi Kuah Ayam Bawang 5pcs,Mie & Makanan Instan,Mie Kuah Instan,Indomie,5x70g,14500,21,Mi kuah ayam bawang hangat dan gurih,mi kuah ayam bawang 5pcs
+110,Mie Sedaap Korean Spicy Soup 5pcs,Mie & Makanan Instan,Mie Kuah Instan,Mie Sedaap,5x75g,17000,15,Mi kuah pedas ala Korea dengan rasa rempah,mi kuah pedas korea 5pcs
+111,Supermi Mi Kuah Rasa Soto 5pcs,Mie & Makanan Instan,Mie Kuah Instan,Supermi,5x75g,14000,17,Mi kuah rasa soto dengan kaldu gurih,mi kuah soto 5pcs
+112,Sarimi Mi Kuah Baso Sapi 5pcs,Mie & Makanan Instan,Mie Kuah Instan,Sarimi,5x75g,14500,12,Mi kuah rasa bakso sapi untuk makan praktis,mi kuah baso sapi 5pcs
+113,Pop Mie Rasa Ayam Bawang Cup 75g,Mie & Makanan Instan,Mie Cup Instan,Pop Mie,75g,5500,0,Mi cup seduh praktis rasa ayam bawang,mi cup ayam bawang 75g
+114,Pop Mie Rasa Kari Ayam Cup 75g,Mie & Makanan Instan,Mie Cup Instan,Pop Mie,75g,5500,25,Mi cup instan rasa kari ayam gurih,mi cup kari ayam 75g
+115,Mi Gelas Rasa Baso Sapi 30g,Mie & Makanan Instan,Mie Cup Instan,Mi Gelas,30g,2500,30,Mi gelas praktis untuk camilan dan perjalanan,mi gelas baso 30g praktis
+116,Mi Instan Lemonilo Goreng 5pcs,Mie & Makanan Instan,Mie Sehat,Lemonilo,5x70g,22000,9,Mi instan panggang tanpa pengawet dengan bumbu alami,mi sehat goreng 5pcs
+117,Mi Shirataki Konjac 200g,Mie & Makanan Instan,Mie Sehat,Shirataki,200g,26000,8,Mi shirataki rendah kalori untuk menu diet,mi shirataki konjac 200g diet
+118,Mi Udon Instan Hanabi 200g,Mie & Makanan Instan,Mie Instan Premium,Hanabi,200g,18500,14,Mi udon tebal kenyal untuk masakan kuah,mi udon 200g kenyal
+119,Ramen Instan Nongshim Shin Ramyun 120g,Mie & Makanan Instan,Mie Instan Premium,Nongshim,120g,14500,11,Ramen Korea pedas dengan mi tebal dan kaldu kuat,ramen korea pedas 120g
+120,Bihun Jagung Tanam Jagung 320g,Mie & Makanan Instan,Bihun,Cap Tanam Jagung,320g,10500,19,Bihun jagung untuk sup dan sajian tumis,bihun jagung 320g
+121,Susu UHT Ultra Milk Cokelat 1L,Susu & Produk Dairy,Susu UHT,Ultra Milk,1L,20500,0,Susu UHT rasa cokelat untuk sarapan dan keluarga,susu uht cokelat 1L
+122,Susu UHT Frisian Flag Strawberry 1L,Susu & Produk Dairy,Susu UHT,Frisian Flag,1L,21000,18,Susu UHT rasa stroberi dalam kemasan keluarga,susu uht strawberry 1L
+123,Susu UHT Indomilk Cokelat 1L,Susu & Produk Dairy,Susu UHT,Indomilk,1L,19800,22,Susu cair UHT rasa cokelat nikmat,susu uht cokelat 1L dairy
+124,Susu UHT Greenfields Low Fat 1L,Susu & Produk Dairy,Susu UHT,Greenfields,1L,24500,13,Susu UHT rendah lemak untuk pola hidup seimbang,susu uht low fat 1L
+125,Susu Kental Manis Frisian Flag Cokelat 545g,Susu & Produk Dairy,Kental Manis,Frisian Flag,545g,18500,16,Susu kental manis rasa cokelat untuk minuman,susu kental manis cokelat 545g
+126,Susu Kental Manis Indomilk Putih Kaleng 370g,Susu & Produk Dairy,Kental Manis,Indomilk,370g,15000,0,Susu kental manis putih dalam kemasan kaleng,susu kental manis putih kaleng 370g
+127,Susu Bubuk Dancow Fortigro 800g,Susu & Produk Dairy,Susu Bubuk,Dancow,800g,112000,8,Susu bubuk pertumbuhan dengan vitamin dan mineral,susu bubuk 800g vitamin
+128,Susu Bubuk Frisian Flag Full Cream 400g,Susu & Produk Dairy,Susu Bubuk,Frisian Flag,400g,52000,10,Susu bubuk full cream untuk minuman keluarga,susu bubuk full cream 400g
+129,Yogurt Cimory Squeeze Original 120g,Susu & Produk Dairy,Yogurt,Cimory,120g,8500,18,Yogurt kental rasa original untuk camilan,yogurt original 120g dairy
+130,Yogurt Heavenly Blush TummYogurt 200ml,Susu & Produk Dairy,Yogurt,Heavenly Blush,200ml,10500,14,Minuman yogurt segar dengan rasa buah,yogurt drink 200ml segar
+131,Keju Cheddar Kraft Singles 5 lembar,Susu & Produk Dairy,Keju Cheddar,Kraft,5x17g,14500,24,Keju cheddar lembaran untuk roti dan burger,keju cheddar slice 5 lembar
+132,Keju Prochiz Gold 160g,Susu & Produk Dairy,Keju Cheddar,Prochiz,160g,22000,19,Keju cheddar olahan mudah meleleh untuk masakan,keju cheddar 160g
+133,Margarin Blue Band Serbaguna 200g,Susu & Produk Dairy,Margarin,Blue Band,200g,10500,20,Margarin serbaguna untuk olesan roti dan memasak,margarin 200g roti
+134,Mentega Wijsman Kaleng 200g,Susu & Produk Dairy,Margarin,Wijsman,200g,92000,5,Mentega premium untuk kue dan hidangan istimewa,mentega premium 200g kue
+135,Krimer Kental Manis Carnation 370g,Susu & Produk Dairy,Kental Manis,Carnation,370g,14500,12,Krimer kental manis untuk kopi dan hidangan penutup,krimer kental manis 370g
+136,Susu Evaporasi F&N 390g,Susu & Produk Dairy,Susu Evaporasi,F&N,390g,18000,11,Susu evaporasi creamy untuk kopi dan dessert,susu evaporasi 390g creamy
+137,Kopi Kapal Api Special 165g,Kopi & Teh,Kopi Bubuk,Kapal Api,165g,18500,0,Kopi bubuk hitam dengan aroma kuat untuk seduhan,kopi bubuk hitam 165g
+138,Kopi Torabika Cappuccino 10pcs,Kopi & Teh,Kopi Instan,Torabika,10x25g,19000,18,Kopi instan cappuccino dengan foam lembut,kopi instan cappuccino 10pcs
+139,Kopi ABC White Coffee 10pcs,Kopi & Teh,Kopi Instan,ABC,10x20g,15500,23,Kopi instan putih creamy dengan gula dan krimer,kopi white coffee 10pcs
+140,Kopi Good Day Mocacinno 10pcs,Kopi & Teh,Kopi Instan,Good Day,10x25g,18500,20,Kopi instan mocacinno dengan rasa cokelat,kopi instan mocacinno 10pcs
+141,Kopi Nescafe Classic 100g,Kopi & Teh,Kopi Instan,Nescafe,100g,42000,15,Kopi instan murni dengan aroma dan rasa kuat,kopi instan hitam 100g
+142,Kopi Luwak White Koffie 10pcs,Kopi & Teh,Kopi Instan,Luwak White Koffie,10x20g,16500,16,Kopi instan white coffee lembut dan rendah asam,kopi white coffee 10pcs
+143,Kopi Bubuk ABC Susu 10 sachet,Kopi & Teh,Kopi Instan,ABC,10x31g,17000,21,Kopi instan gula dan krimer dalam kemasan sachet,kopi instan susu sachet 10pcs
+144,Kopi Gayo Arabika Bubuk 200g,Kopi & Teh,Kopi Bubuk,Gayo,200g,68000,6,Kopi arabika Gayo dengan aroma khas dan rasa seimbang,kopi arabika gayo 200g
+145,Teh Celup Sariwangi Melati 25pcs,Kopi & Teh,Teh Celup,Sariwangi,25pcs,9000,18,Teh hitam celup beraroma melati untuk minuman hangat,teh celup melati 25pcs
+146,Teh Celup Sosro Premium 25pcs,Kopi & Teh,Teh Celup,Sosro,25pcs,8500,20,Teh hitam pilihan dalam kantong celup praktis,teh hitam celup 25pcs
+147,Teh Hijau Kepala Djenggot 25pcs,Kopi & Teh,Teh Celup,Kepala Djenggot,25pcs,11500,15,Teh hijau celup ringan untuk sajian harian,teh hijau celup 25pcs
+148,Teh Hijau Tong Tji 25pcs,Kopi & Teh,Teh Celup,Tong Tji,25pcs,12500,13,Teh hijau pilihan dengan rasa segar,teh hijau celup 25pcs
+149,Teh Tubruk Sosro 80g,Kopi & Teh,Teh Bubuk,Sosro,80g,11500,0,Teh hitam tubruk untuk diseduh hangat atau dingin,teh tubruk 80g
+150,Teh Melati Tong Tji 100g,Kopi & Teh,Teh Bubuk,Tong Tji,100g,16500,12,Teh melati bubuk harum untuk sajian keluarga,teh melati bubuk 100g
+151,Teh Tarik Instan Max Tea 10pcs,Kopi & Teh,Teh Instan,Max Tea,10x25g,18000,17,Teh tarik instan creamy dengan rasa teh yang kuat,teh tarik instan 10pcs
+152,Cokelat Bubuk Van Houten 100g,Kopi & Teh,Cokelat Bubuk,Van Houten,100g,26500,9,Bubuk kakao untuk minuman cokelat dan kue,cokelat bubuk 100g kakao
+153,Air Mineral Aqua Botol 1500ml,Minuman Kemasan,Air Mineral,Aqua,1500ml,6500,0,Air mineral pegunungan dalam botol besar praktis,air mineral 1500ml botol
+154,Air Mineral Le Minerale 1500ml,Minuman Kemasan,Air Mineral,Le Minerale,1500ml,6200,32,Air mineral segar dengan kemasan botol besar,air mineral 1500ml
+155,Air Mineral Cleo 600ml,Minuman Kemasan,Air Mineral,Cleo,600ml,3500,40,Air murni dalam botol praktis untuk bepergian,air mineral 600ml
+156,Air Mineral Club 1500ml,Minuman Kemasan,Air Mineral,Club,1500ml,5500,28,Air mineral kemasan besar untuk kebutuhan harian,air mineral 1500ml
+157,Teh Botol Sosro Kotak 1L,Minuman Kemasan,Teh Kemasan,Sosro,1L,10500,20,Teh melati manis kemasan keluarga siap minum,teh kemasan 1L melati
+158,Teh Pucuk Harum Botol 1L,Minuman Kemasan,Teh Kemasan,Pucuk Harum,1L,9500,23,Minuman teh melati segar dalam botol keluarga,teh kemasan 1L
+159,Teh Kotak Ultra Rasa Lemon 300ml,Minuman Kemasan,Teh Kemasan,Ultra,300ml,5000,18,Minuman teh lemon segar dalam kotak praktis,teh lemon kotak 300ml
+160,Frestea Teh Melati Botol 500ml,Minuman Kemasan,Teh Kemasan,Frestea,500ml,5500,15,Teh melati siap minum dengan rasa segar,teh melati botol 500ml
+161,Pocari Sweat Botol 350ml,Minuman Kemasan,Isotonik,Pocari Sweat,350ml,6500,0,Minuman isotonik untuk mengganti cairan tubuh,isotonik 350ml olahraga
+162,Mizone Isotonic Lychee Lemon 500ml,Minuman Kemasan,Isotonik,Mizone,500ml,5500,29,Minuman isotonik rasa leci lemon untuk aktivitas,isotonik leci lemon 500ml
+163,Sprite Botol 390ml,Minuman Kemasan,Minuman Soda,Sprite,390ml,5000,25,Minuman soda rasa lemon lime dingin menyegarkan,minuman soda lemon 390ml
+164,Coca-Cola Botol 390ml,Minuman Kemasan,Minuman Soda,Coca-Cola,390ml,5000,20,Minuman soda rasa cola untuk teman makan,minuman soda cola 390ml
+165,Fanta Strawberry Botol 390ml,Minuman Kemasan,Minuman Soda,Fanta,390ml,5000,22,Minuman soda rasa stroberi yang segar,minuman soda strawberry 390ml
+166,Floridina Orange Botol 350ml,Minuman Kemasan,Jus Kemasan,Floridina,350ml,4500,26,Minuman rasa jeruk dengan bulir buah segar,jus jeruk 350ml
+167,Buavita Guava 250ml,Minuman Kemasan,Jus Kemasan,Buavita,250ml,7500,13,Jus jambu siap minum dengan rasa buah,jus jambu 250ml
+168,Ultra Mimi Kids Cokelat 125ml,Minuman Kemasan,Susu Kemasan,Ultra,125ml,3500,17,Susu UHT cokelat ukuran kecil untuk anak,susu cokelat 125ml
+169,Chitato Sapi Panggang 168g,Snack & Biskuit,Keripik Kentang,Chitato,168g,24000,0,Keripik kentang bergelombang rasa sapi panggang,keripik kentang sapi 168g
+170,Lays Classic 68g,Snack & Biskuit,Keripik Kentang,Lays,68g,11000,22,Keripik kentang tipis renyah rasa original,keripik kentang original 68g
+171,Kusuka Keripik Singkong Original 60g,Snack & Biskuit,Keripik Singkong,Kusuka,60g,7500,25,Keripik singkong renyah dengan rasa gurih original,keripik singkong original 60g
+172,Qtela Singkong Balado 60g,Snack & Biskuit,Keripik Singkong,Qtela,60g,7500,18,Keripik singkong rasa balado pedas manis,keripik singkong balado 60g
+173,Pringles Original 107g,Snack & Biskuit,Keripik Kentang,Pringles,107g,26000,10,Keripik kentang tipis renyah dalam kemasan tabung,keripik kentang original 107g
+174,Potabee Rumput Laut 68g,Snack & Biskuit,Keripik Kentang,Potabee,68g,10500,19,Keripik kentang renyah dengan bumbu rumput laut,keripik kentang rumput laut 68g
+175,Oreo Chocolate Cream 133g,Snack & Biskuit,Biskuit Sandwich,Oreo,133g,9500,0,Biskuit sandwich cokelat hitam dengan krim cokelat,biskuit sandwich cokelat 133g
+176,Roma Kelapa 300g,Snack & Biskuit,Biskuit,Biskuit Roma,300g,12500,23,Biskuit kelapa renyah cocok untuk teman minum teh,biskuit kelapa 300g
+177,Khong Guan Assorted Biscuits 650g,Snack & Biskuit,Biskuit,Biskuit Khong Guan,650g,52000,12,Aneka biskuit keluarga dalam kaleng besar,biskuit assorted 650g
+178,Good Time Double Chocolate 120g,Snack & Biskuit,Biskuit Cokelat,Good Time,120g,11000,20,Cookies cokelat dengan taburan chocochip,biskuit cookies cokelat 120g
+179,Better Sandwich Biskuit Cokelat 100g,Snack & Biskuit,Biskuit Sandwich,Better,100g,8500,17,Biskuit sandwich cokelat dengan krim lembut,biskuit sandwich cokelat 100g
+180,Tango Wafer Vanilla 130g,Snack & Biskuit,Wafer,Tango,130g,10500,21,Wafer renyah berlapis krim vanilla,wafer vanilla 130g
+181,Qtela Keripik Tempe Original 55g,Snack & Biskuit,Keripik Tempe,Qtela,55g,8500,14,Keripik tempe tipis dengan rasa gurih,keripik tempe 55g
+182,Chiki Balls Keju 55g,Snack & Biskuit,Snack Jagung,Chiki,55g,8500,18,Camilan bola jagung renyah rasa keju,snack jagung keju 55g
+183,Garuda Kacang Atom 100g,Snack & Biskuit,Kacang,Kacang Garuda,100g,9500,16,Kacang atom renyah berlapis tepung berbumbu,kacang atom 100g
+184,SilverQueen Chunky Bar 100g,Snack & Biskuit,Cokelat,SilverQueen,100g,22000,8,Cokelat susu dengan potongan kacang mete,cokelat kacang mete 100g
+185,Sabun Cair Lifebuoy Total 10 Refill 450ml,Perawatan & Kebersihan,Sabun Mandi Cair,Lifebuoy,450ml,22000,0,Sabun cair antibakteri isi ulang untuk keluarga,sabun cair antibakteri refill 450ml
+186,Sabun Cair Dettol Fresh 400ml,Perawatan & Kebersihan,Sabun Mandi Cair,Dettol,400ml,29000,18,Sabun mandi cair antibakteri aroma segar,sabun cair dettol 400ml
+187,Sabun Batang Lifebuoy Merah 4x110g,Perawatan & Kebersihan,Sabun Mandi Batang,Lifebuoy,4x110g,18000,21,Sabun mandi batang perlindungan kebersihan keluarga,sabun batang 4x110g
+188,Sabun Batang Lux Soft Touch 4x110g,Perawatan & Kebersihan,Sabun Mandi Batang,Lux,4x110g,19000,20,Sabun batang wangi lembut untuk kulit,sabun batang wangi 4x110g
+189,Shampoo Sunsilk Black Shine 170ml,Perawatan & Kebersihan,Shampoo,Sunsilk,170ml,22000,16,Shampoo perawatan rambut hitam berkilau,shampoo rambut 170ml
+190,Shampoo Pantene Anti Dandruff 160ml,Perawatan & Kebersihan,Shampoo,Pantene,160ml,26000,14,Shampoo anti ketombe untuk rambut bersih,shampoo anti ketombe 160ml
+191,Shampoo Clear Men Cool Sport 160ml,Perawatan & Kebersihan,Shampoo,Clear,160ml,27000,12,Shampoo pria sensasi dingin bantu atasi ketombe,shampoo pria 160ml
+192,Conditioner Dove Intense Repair 160ml,Perawatan & Kebersihan,Conditioner,Dove,160ml,28000,10,Conditioner untuk membantu merawat rambut rusak,conditioner rambut 160ml
+193,Pasta Gigi Pepsodent White 190g,Perawatan & Kebersihan,Pasta Gigi,Pepsodent,190g,14500,0,Pasta gigi perlindungan gigi untuk keluarga,pasta gigi 190g
+194,Pasta Gigi Closeup Menthol Fresh 160g,Perawatan & Kebersihan,Pasta Gigi,Closeup,160g,13500,20,Pasta gigi rasa mentol untuk napas segar,pasta gigi mentol 160g
+195,Sikat Gigi Pepsodent Action 123 2pcs,Perawatan & Kebersihan,Sikat Gigi,Pepsodent,2pcs,12000,24,Sikat gigi bulu lembut untuk kebersihan mulut,sikat gigi 2pcs
+196,Deodorant Rexona Men Roll On 45ml,Perawatan & Kebersihan,Deodoran,Rexona,45ml,18000,18,Deodoran roll on perlindungan keringat pria,deodoran roll on 45ml
+197,Deodorant Dove Powder Soft 40ml,Perawatan & Kebersihan,Deodoran,Dove,40ml,19500,13,Deodoran roll on lembut dengan aroma powder,deodoran wanita 40ml
+198,Deterjen Rinso Anti Noda Bubuk 800g,Perawatan & Kebersihan,Deterjen Bubuk,Rinso,800g,18500,22,Deterjen bubuk untuk membersihkan noda pakaian,deterjen bubuk 800g
+199,Deterjen Attack Easy Cair 700ml,Perawatan & Kebersihan,Deterjen Cair,Attack,700ml,20000,17,Deterjen cair konsentrat untuk cucian bersih,deterjen cair 700ml
+200,Pembersih Lantai Wipol Cemara 780ml,Perawatan & Kebersihan,Pembersih Lantai,Wipol,780ml,17500,15,Pembersih lantai dengan aroma cemara dan formula higienis,pembersih lantai 780ml

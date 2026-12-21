@@ -1,6 +1,7 @@
 const state = {
   allProducts: [],
   products: [],
+  currentPage: 1,
   categories: [],
   selectedCategory: "Semua",
   searchQuery: "",
@@ -9,6 +10,8 @@ const state = {
   activeTargetId: null,
   contentWeight: 65,
 };
+
+const PRODUCTS_PER_PAGE = 20;
 
 const CATEGORY_ICONS = {
   "Beras & Bahan Pokok": `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6Z"/><path d="M6 12a6 6 0 0 1 12 0"/></svg>`,
@@ -106,6 +109,7 @@ function renderCategories() {
   bar.querySelectorAll(".cat-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.selectedCategory = btn.dataset.cat;
+      state.currentPage = 1;
       renderCategories();
       refreshProducts();
     });
@@ -113,6 +117,7 @@ function renderCategories() {
 }
 
 async function refreshProducts() {
+  state.currentPage = 1;
   const params = new URLSearchParams();
   if (state.searchQuery.trim()) params.set("q", state.searchQuery.trim());
   if (state.selectedCategory !== "Semua") params.set("category", state.selectedCategory);
@@ -130,14 +135,22 @@ async function refreshProducts() {
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   const countEl = document.getElementById("catalogCount");
-  countEl.textContent = `Menampilkan ${state.products.length} produk${state.outOfStockOnly ? " (hanya stok habis)" : ""}`;
+  const totalProducts = state.products.length;
+  const totalPages = Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
+  state.currentPage = Math.min(state.currentPage, Math.max(totalPages, 1));
+  const startIndex = (state.currentPage - 1) * PRODUCTS_PER_PAGE;
+  const endIndex = Math.min(startIndex + PRODUCTS_PER_PAGE, totalProducts);
+  countEl.textContent =
+    `Menampilkan ${totalProducts ? `${startIndex + 1}–${endIndex} dari ` : ""}${totalProducts} produk` +
+    `${state.outOfStockOnly ? " (hanya stok habis)" : ""}`;
+  renderPagination(totalPages);
 
   if (state.products.length === 0) {
     grid.innerHTML = `<div class="empty-state">Tidak ada produk yang cocok dengan filter saat ini.</div>`;
     return;
   }
 
-  grid.innerHTML = state.products
+  grid.innerHTML = state.products.slice(startIndex, endIndex)
     .map((p) => {
       const isOut = p.stok === 0;
       const icon = CATEGORY_ICONS[p.kategori] || CATEGORY_ICONS["Beras & Bahan Pokok"];
@@ -173,6 +186,23 @@ function renderProducts() {
   grid.querySelectorAll(".js-add-cart").forEach((btn) => {
     btn.addEventListener("click", () => addToCart({ product_id: Number(btn.dataset.id), qty: 1 }));
   });
+}
+
+function renderPagination(totalPages) {
+  const pagination = document.getElementById("pagination");
+  const previousButton = document.getElementById("previousPageBtn");
+  const nextButton = document.getElementById("nextPageBtn");
+
+  pagination.classList.toggle("hidden", totalPages <= 1);
+  previousButton.disabled = state.currentPage <= 1;
+  nextButton.disabled = state.currentPage >= totalPages;
+  document.getElementById("pageIndicator").textContent =
+    `Halaman ${state.currentPage} dari ${totalPages}`;
+}
+
+function changePage(page) {
+  state.currentPage = page;
+  renderProducts();
 }
 
 async function openAiModal(productId) {
@@ -461,6 +491,14 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 document.getElementById("outOfStockToggle").addEventListener("change", (e) => {
   state.outOfStockOnly = e.target.checked;
   refreshProducts();
+});
+
+document.getElementById("previousPageBtn").addEventListener("click", () => {
+  if (state.currentPage > 1) changePage(state.currentPage - 1);
+});
+document.getElementById("nextPageBtn").addEventListener("click", () => {
+  const totalPages = Math.ceil(state.products.length / PRODUCTS_PER_PAGE);
+  if (state.currentPage < totalPages) changePage(state.currentPage + 1);
 });
 
 document.getElementById("closeAiModalBtn").addEventListener("click", closeAiModal);
