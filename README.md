@@ -21,6 +21,16 @@ Lalu buka browser di:
 http://127.0.0.1:8000
 ```
 
+## Membuat Aplikasi Windows (.exe)
+
+Jalankan `build_exe.bat`. Script akan memasang PyInstaller bila belum tersedia dan menghasilkan:
+
+```text
+dist\MurahMurihMart.exe
+```
+
+Jalankan file tersebut untuk membuka katalog otomatis di browser. Jendela aplikasi harus tetap berjalan selama katalog digunakan; tekan `Ctrl+C` atau tutup jendela tersebut untuk menghentikan aplikasi. Database aplikasi executable disimpan di `%LOCALAPPDATA%\MurahMurihMart\data\store.db`, terpisah dari folder executable.
+
 Jika jumlah produk di `data/products.csv` berubah, database otomatis diselaraskan saat aplikasi dimulai. Untuk memuat ulang seluruh isi setelah mengubah data tetapi jumlah baris tetap sama, jalankan dengan flag `--reseed`:
 ```powershell
 python backend/app.py --reseed
@@ -41,6 +51,8 @@ ai-prediktif-rekomendasi/
 │   ├── index.html       # Antarmuka katalog, modal AI, dan drawer keranjang
 │   ├── styles.css       # Styling responsif tema biru (#00578A)
 │   └── app.js           # Logika interaksi frontend
+├── desktop.py           # Launcher aplikasi executable
+├── build_exe.bat        # Build executable Windows
 ├── run.bat              # Shortcut menjalankan server di Windows
 └── README.md
 ```

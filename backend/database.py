@@ -3,14 +3,22 @@
 from __future__ import annotations
 
 import csv
+import os
 import sqlite3
+import sys
 from pathlib import Path
 from typing import Any
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
-CSV_PATH = DATA_DIR / "products.csv"
-DB_PATH = DATA_DIR / "store.db"
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+if getattr(sys, "frozen", False):
+    DATA_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    DATA_DIR = DATA_DIR / "MurahMurihMart" / "data"
+    CSV_PATH = BASE_DIR / "data" / "products.csv"
+    DB_PATH = DATA_DIR / "store.db"
+else:
+    DATA_DIR = BASE_DIR / "data"
+    CSV_PATH = DATA_DIR / "products.csv"
+    DB_PATH = DATA_DIR / "store.db"
 
 
 def get_connection() -> sqlite3.Connection:
