@@ -1,2 +1,53 @@
-# Contoh_UAS
+# AI Prediktif: Rekomendasi Barang Serupa
 
+Implementasi modul **Substitution Demand Predictor** untuk skenario toko swalayan, dengan fokus tepat pada **4 komponen inti**:
+1. **Database (menggunakan dataset)** — SQLite (`data/store.db`) yang otomatis di-*seed* dari `data/products.csv` (72 produk swalayan Indonesia, 16 produk sengaja diset `stok = 0`).
+2. **AI Rekomendasi** — `backend/recommender.py` menggunakan **TF-IDF (smoothed IDF, L2 normalization) + Cosine Similarity** digabung dengan **Price Proximity Score** (default bobot `65%` konten, `35%` harga, toleransi harga `±25%`).
+3. **UI Katalog & Panel Rekomendasi AI** — Pencarian, filter kategori, filter **"Hanya Stok Habis"**, slider eksperimen bobot AI (**RQ 03**), serta perbandingan AI vs Acak (**RQ 02**).
+4. **Keranjang Belanja** — Persisten di SQLite, validasi stok real-time, dan penanda otomatis untuk produk yang ditambahkan sebagai **Substitusi AI**.
+
+Tanpa dependensi eksternal (`pip install` tidak diperlukan) — cukup Python 3.10+.
+
+## Cara Menjalankan
+
+```powershell
+python backend/app.py
+```
+
+Atau di Windows, klik dua kali `run.bat`.
+
+Lalu buka browser di:
+```
+http://127.0.0.1:8000
+```
+
+Jika kamu mengubah/mengganti file `data/products.csv`, jalankan dengan flag `--reseed`:
+```powershell
+python backend/app.py --reseed
+```
+
+## Struktur Proyek
+
+```text
+ai-prediktif-rekomendasi/
+├── backend/
+│   ├── __init__.py
+│   ├── app.py           # Server HTTP & REST API
+│   ├── database.py      # SQLite + seeding dari dataset CSV + keranjang
+│   └── recommender.py   # Model AI TF-IDF + Cosine Similarity + Price Proximity
+├── data/
+│   └── products.csv     # Dataset 72 produk toko swalayan
+├── static/
+│   ├── index.html       # Antarmuka katalog, modal AI, dan drawer keranjang
+│   ├── styles.css       # Styling responsif tema biru (#00578A)
+│   └── app.js           # Logika interaksi frontend
+├── run.bat              # Shortcut menjalankan server di Windows
+└── README.md
+```
+
+## Endpoint API
+
+- `GET /api/products?q=&category=&out_of_stock=true` — daftar produk
+- `GET /api/categories` — daftar kategori dan jumlah produk habis
+- `GET /api/recommend/{product_id}?top_k=5&content_weight=0.65&price_weight=0.35` — rekomendasi AI + metrik perbandingan AI vs Acak
+- `GET /api/cart`, `POST /api/cart`, `PATCH /api/cart/{item_id}`, `DELETE /api/cart/{item_id}`, `DELETE /api/cart` — manajemen keranjang
