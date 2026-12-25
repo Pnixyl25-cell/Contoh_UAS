@@ -58,9 +58,13 @@
         </svg>
         <input id="searchInput" type="search" placeholder="Cari produk, merek, atau kategori (mis. beras, susu, indomie)..." />
       </div>
-    <label class="stock-toggle" for="outOfStockToggle">
-        <input id="outOfStockToggle" type="checkbox" />
-    </label>
+      <label class="expiry-sort" for="expirySortSelect">
+        <select id="expirySortSelect" aria-label="Urutkan kedaluwarsa">
+          <option value="default">Urutan katalog</option>
+          <option value="expiry_latest">Kedaluwarsa paling lama</option>
+          <option value="expiry_soonest">Kedaluwarsa terdekat</option>
+        </select>
+      </label>
     </section>
 
     <nav id="categoryBar" class="category-bar" aria-label="Filter kategori"></nav>
@@ -76,6 +80,34 @@
       <button id="nextPageBtn" class="btn btn-outline pagination-btn" type="button">Berikutnya</button>
     </nav>
   </main>
+
+  <!-- Modal Rincian Produk -->
+  <div id="productDetailBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle">
+    <div class="modal-panel detail-panel">
+      <div class="modal-header">
+        <div>
+          <span class="pill-tag pill-dark">Rincian Produk</span>
+          <h2 id="productDetailTitle">Periksa barang sebelum membeli</h2>
+        </div>
+        <button id="closeProductDetailBtn" class="icon-btn" type="button" aria-label="Tutup rincian produk">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="detailProductContent" class="detail-product-content"></div>
+        <div class="detail-purchase">
+          <label for="detailQuantityInput">Jumlah yang ingin dibeli</label>
+          <input id="detailQuantityInput" class="qty-input detail-quantity" type="number" min="1" step="1" value="1" />
+          <div class="detail-subtotal-row">
+            <span>Subtotal</span>
+            <strong id="detailSubtotal">Rp0</strong>
+          </div>
+          <div class="detail-actions">
+            <button id="cancelProductDetailBtn" class="btn btn-outline" type="button">Batal</button>
+            <button id="detailAddBtn" class="btn btn-primary" type="button">Masukkan ke Keranjang</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Rekomendasi AI -->
   <div id="aiModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">

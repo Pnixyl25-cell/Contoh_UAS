@@ -5,9 +5,12 @@ const state = {
   categories: [],
   selectedCategory: "Semua",
   searchQuery: "",
-  outOfStockOnly: false,
+  expirySort: "default",
   cart: { items: [], total_qty: 0, total_price: 0, ai_substitution_count: 0 },
   activeTargetId: null,
+  pendingProduct: null,
+  replacementQty: 1,
+  pendingSubstitution: null,
   contentWeight: 65,
 };
 
@@ -26,6 +29,15 @@ const CATEGORY_ICONS = {
 
 function formatRp(num) {
   return "Rp" + Number(num || 0).toLocaleString("id-ID");
+}
+
+function formatExpiry(value) {
+  if (!value) return "Data kedaluwarsa belum tersedia";
+  const parsed = new Date(`${value}T00:00:00`);
+  const dateText = Number.isNaN(parsed.getTime())
+    ? `Tanggal: ${value}`
+    : parsed.toLocaleDateString("id-ID");
+  return dateText;
 }
 
 function escapeHtml(text) {
@@ -121,7 +133,7 @@ async function refreshProducts() {
   const params = new URLSearchParams();
   if (state.searchQuery.trim()) params.set("q", state.searchQuery.trim());
   if (state.selectedCategory !== "Semua") params.set("category", state.selectedCategory);
-  if (state.outOfStockOnly) params.set("out_of_stock", "true");
+  if (state.expirySort !== "default") params.set("sort_by", state.expirySort);
 
   try {
     const data = await fetchJson(`/api/products?${params.toString()}`);
@@ -129,6 +141,17 @@ async function refreshProducts() {
     renderProducts();
   } catch (err) {
     showToast(err.message, true);
+  }
+}
+
+async function refreshInventory() {
+  try {
+    const data = await fetchJson("/api/products");
+    state.allProducts = data.products || [];
+    renderStats();
+    await refreshProducts();
+  } catch (err) {
+    showToast("Gagal memperbarui stok katalog: " + err.message, true);
   }
 }
 
@@ -141,8 +164,7 @@ function renderProducts() {
   const startIndex = (state.currentPage - 1) * PRODUCTS_PER_PAGE;
   const endIndex = Math.min(startIndex + PRODUCTS_PER_PAGE, totalProducts);
   countEl.textContent =
-    `Menampilkan ${totalProducts ? `${startIndex + 1}–${endIndex} dari ` : ""}${totalProducts} produk` +
-    `${state.outOfStockOnly ? " (hanya stok habis)" : ""}`;
+    `Menampilkan ${totalProducts ? `${startIndex + 1}–${endIndex} dari ` : ""}${totalProducts} produk`;
   renderPagination(totalPages);
 
   if (state.products.length === 0) {
@@ -166,12 +188,13 @@ function renderProducts() {
           <p class="product-sub">${escapeHtml(p.brand)} · ${escapeHtml(p.ukuran)}</p>
           <h3 class="product-name">${escapeHtml(p.nama)}</h3>
           <p class="product-desc">${escapeHtml(p.deskripsi)}</p>
+          <p class="product-expiry">Kedaluwarsa: ${escapeHtml(formatExpiry(p.tanggal_kedaluwarsa))}</p>
           <div class="card-footer">
             <div class="product-price">${formatRp(p.harga)}</div>
             ${
               isOut
                 ? `<button type="button" class="btn btn-ai btn-full js-open-ai" data-id="${p.id}">Lihat Pengganti AI</button>`
-                : `<button type="button" class="btn btn-primary btn-full js-add-cart" data-id="${p.id}">+ Tambah ke Keranjang</button>`
+                : `<button type="button" class="btn btn-primary btn-full js-open-details" data-id="${p.id}">Lihat Rincian &amp; Jumlah</button>`
             }
           </div>
         </article>
@@ -183,8 +206,11 @@ function renderProducts() {
     btn.addEventListener("click", () => openAiModal(Number(btn.dataset.id)));
   });
 
-  grid.querySelectorAll(".js-add-cart").forEach((btn) => {
-    btn.addEventListener("click", () => addToCart({ product_id: Number(btn.dataset.id), qty: 1 }));
+  grid.querySelectorAll(".js-open-details").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const product = state.products.find((item) => item.id === Number(btn.dataset.id));
+      if (product) openProductDetail(product);
+    });
   });
 }
 
@@ -205,21 +231,80 @@ function changePage(page) {
   renderProducts();
 }
 
-async function openAiModal(productId) {
+function syncBodyScroll() {
+  const hasOpenOverlay = ["productDetailBackdrop", "aiModalBackdrop", "cartDrawer"].some(
+    (id) => !document.getElementById(id).classList.contains("hidden")
+  );
+  document.body.style.overflow = hasOpenOverlay ? "hidden" : "";
+}
+
+async function openAiModal(productId, requestedQty = 1) {
   state.activeTargetId = productId;
+  state.replacementQty = requestedQty;
   state.contentWeight = 65;
   const slider = document.getElementById("weightSlider");
   slider.value = "65";
   updateWeightLabel();
   document.getElementById("aiModalBackdrop").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
+  syncBodyScroll();
   await loadRecommendations(productId);
 }
 
 function closeAiModal() {
   document.getElementById("aiModalBackdrop").classList.add("hidden");
-  document.body.style.overflow = "";
   state.activeTargetId = null;
+  syncBodyScroll();
+}
+
+function openProductDetail(product, substitution = null) {
+  if (!document.getElementById("aiModalBackdrop").classList.contains("hidden")) {
+    closeAiModal();
+  }
+  state.pendingProduct = product;
+  state.pendingSubstitution = substitution;
+
+  const stockIsEmpty = product.stok <= 0;
+  const substitutionNote = substitution
+    ? `<span class="ai-sub-tag">Pengganti AI untuk ${escapeHtml(substitution.name)}</span>`
+    : "";
+  document.getElementById("detailProductContent").innerHTML = `
+    <div class="detail-product-heading">
+      <div>
+        <p class="product-sub">${escapeHtml(product.brand)} · ${escapeHtml(product.kategori)} · ${escapeHtml(product.subkategori)} · ${escapeHtml(product.ukuran)}</p>
+        <h3>${escapeHtml(product.nama)}</h3>
+      </div>
+      <span class="stock-badge ${stockIsEmpty ? "out" : "ok"}">${stockIsEmpty ? "Stok Habis" : `Stok tersedia (${product.stok})`}</span>
+    </div>
+    ${substitutionNote}
+    <p class="detail-description">${escapeHtml(product.deskripsi)}</p>
+    <div class="detail-attributes">
+      <div><span>Harga satuan</span><strong>${formatRp(product.harga)}</strong></div>
+      <div><span>Komposisi</span><p>${product.komposisi ? escapeHtml(product.komposisi) : "Belum ada data komposisi"}</p></div>
+      <div><span>Tanggal kedaluwarsa</span><p>${escapeHtml(formatExpiry(product.tanggal_kedaluwarsa))}</p></div>
+    </div>
+  `;
+
+  const qtyInput = document.getElementById("detailQuantityInput");
+  qtyInput.value = substitution ? state.replacementQty : 1;
+  document.getElementById("detailAddBtn").disabled = stockIsEmpty;
+  updateDetailSubtotal();
+  document.getElementById("productDetailBackdrop").classList.remove("hidden");
+  syncBodyScroll();
+  qtyInput.focus();
+}
+
+function closeProductDetail() {
+  document.getElementById("productDetailBackdrop").classList.add("hidden");
+  state.pendingProduct = null;
+  state.pendingSubstitution = null;
+  syncBodyScroll();
+}
+
+function updateDetailSubtotal() {
+  const qty = Number(document.getElementById("detailQuantityInput").value);
+  const price = state.pendingProduct?.harga || 0;
+  document.getElementById("detailSubtotal").textContent =
+    Number.isInteger(qty) && qty > 0 ? formatRp(price * qty) : "—";
 }
 
 function updateWeightLabel() {
@@ -247,9 +332,11 @@ function renderAiModal(data) {
   const t = data.target;
   document.getElementById("targetProductCard").innerHTML = `
     <div class="target-info">
-      <span class="stock-badge out">Stok Habis</span>
+      <span class="stock-badge ${t.stok === 0 ? "out" : "ok"}">${t.stok === 0 ? "Stok Habis" : `Stok tersedia ${t.stok}`}</span>
       <h3>${escapeHtml(t.nama)}</h3>
       <p>${escapeHtml(t.kategori)} · ${escapeHtml(t.subkategori)} · ${escapeHtml(t.brand)} · ${escapeHtml(t.ukuran)}</p>
+      <p class="target-metadata">Rekomendasi untuk ${state.replacementQty} unit yang belum terpenuhi.</p>
+      <p class="target-metadata">${t.komposisi ? `Komposisi: ${escapeHtml(t.komposisi)}` : "Komposisi belum tersedia"} · Kedaluwarsa: ${escapeHtml(formatExpiry(t.tanggal_kedaluwarsa))}</p>
     </div>
     <div class="target-price">
       <strong>${formatRp(t.harga)}</strong>
@@ -284,6 +371,16 @@ function renderAiModal(data) {
           <td>Rata² Deviasi Harga</td>
           <td class="cmp-ai">${aiCmp.avg_price_dev_pct}%</td>
           <td class="cmp-rand">${rndCmp.avg_price_dev_pct}%</td>
+        </tr>
+        <tr>
+          <td>Kemiripan Komposisi</td>
+          <td class="cmp-ai">${aiCmp.avg_composition_score === null ? "Belum ada data" : `${aiCmp.avg_composition_score}%`}</td>
+          <td class="cmp-rand">${rndCmp.avg_composition_score === null ? "Belum ada data" : `${rndCmp.avg_composition_score}%`}</td>
+        </tr>
+        <tr>
+          <td>Kualitas Kedaluwarsa</td>
+          <td class="cmp-ai">${aiCmp.avg_expiry_score === null ? "Belum ada data" : `${aiCmp.avg_expiry_score}%`}</td>
+          <td class="cmp-rand">${rndCmp.avg_expiry_score === null ? "Belum ada data" : `${rndCmp.avg_expiry_score}%`}</td>
         </tr>
       </tbody>
     </table>
@@ -327,6 +424,14 @@ function renderAiModal(data) {
                 <div class="bar-label"><span>Kesesuaian Harga</span><span>${rec.price_score}%</span></div>
                 <div class="bar-track"><div class="bar-fill price" style="width:${rec.price_score}%"></div></div>
               </div>
+              ${
+                rec.composition_score !== null
+                  ? `<div class="bar-row">
+                      <div class="bar-label"><span>Kemiripan Komposisi</span><span>${rec.composition_score}%</span></div>
+                      <div class="bar-track"><div class="bar-fill" style="width:${rec.composition_score}%"></div></div>
+                    </div>`
+                  : ""
+              }
             </div>
           </div>
 
@@ -335,43 +440,42 @@ function renderAiModal(data) {
               <div class="rec-price">${formatRp(p.harga)}</div>
               <div class="rec-stock">Tersedia (${p.stok})</div>
             </div>
-            <button
-              type="button"
-              class="btn btn-primary js-add-ai"
-              data-id="${p.id}"
-              data-from="${escapeHtml(t.nama)}"
-              data-score="${rec.similarity_score}"
-            >
-              + Keranjang
-            </button>
+            <button type="button" class="btn btn-primary btn-full js-select-rec" data-index="${idx}">Lihat Rincian &amp; Jumlah</button>
           </div>
         </div>
       `;
     })
     .join("");
 
-  listEl.querySelectorAll(".js-add-ai").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      await addToCart({
-        product_id: Number(btn.dataset.id),
-        qty: 1,
-        is_ai_substitution: true,
-        substituted_from_name: btn.dataset.from,
-        similarity_score: Number(btn.dataset.score),
+  listEl.querySelectorAll(".js-select-rec").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const rec = data.recommendations[Number(btn.dataset.index)];
+      openProductDetail(rec.product, {
+        name: t.nama,
+        similarity_score: rec.similarity_score,
       });
     });
   });
 }
 
 async function addToCart(payload) {
+  if (!Number.isInteger(payload.qty) || payload.qty < 1) {
+    showToast("Jumlah harus bilangan bulat minimal 1.", true);
+    return;
+  }
   try {
     const res = await fetchJson("/api/cart", {
       method: "POST",
       body: JSON.stringify(payload),
     });
+    closeProductDetail();
     state.cart = res.cart;
     renderCart();
     showToast(res.message);
+    await refreshInventory();
+    if (res.unfulfilled_qty > 0) {
+      await openAiModal(payload.product_id, res.unfulfilled_qty);
+    }
   } catch (err) {
     showToast(err.message, true);
   }
@@ -385,6 +489,7 @@ async function updateCartQty(itemId, qty) {
     });
     state.cart = res.cart;
     renderCart();
+    await refreshInventory();
   } catch (err) {
     showToast(err.message, true);
   }
@@ -396,6 +501,7 @@ async function removeCartItem(itemId) {
     state.cart = res.cart;
     renderCart();
     showToast(res.message);
+    await refreshInventory();
   } catch (err) {
     showToast(err.message, true);
   }
@@ -408,6 +514,7 @@ async function clearCartAll() {
     state.cart = res.cart;
     renderCart();
     showToast(res.message);
+    await refreshInventory();
   } catch (err) {
     showToast(err.message, true);
   }
@@ -470,15 +577,13 @@ function renderCart() {
 function openCartDrawer() {
   document.getElementById("cartBackdrop").classList.remove("hidden");
   document.getElementById("cartDrawer").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
+  syncBodyScroll();
 }
 
 function closeCartDrawer() {
   document.getElementById("cartBackdrop").classList.add("hidden");
   document.getElementById("cartDrawer").classList.add("hidden");
-  if (document.getElementById("aiModalBackdrop").classList.contains("hidden")) {
-    document.body.style.overflow = "";
-  }
+  syncBodyScroll();
 }
 
 let searchDebounce = null;
@@ -488,8 +593,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   searchDebounce = setTimeout(refreshProducts, 180);
 });
 
-document.getElementById("outOfStockToggle").addEventListener("change", (e) => {
-  state.outOfStockOnly = e.target.checked;
+document.getElementById("expirySortSelect").addEventListener("change", (e) => {
+  state.expirySort = e.target.value;
   refreshProducts();
 });
 
@@ -504,6 +609,24 @@ document.getElementById("nextPageBtn").addEventListener("click", () => {
 document.getElementById("closeAiModalBtn").addEventListener("click", closeAiModal);
 document.getElementById("aiModalBackdrop").addEventListener("click", (e) => {
   if (e.target.id === "aiModalBackdrop") closeAiModal();
+});
+document.getElementById("closeProductDetailBtn").addEventListener("click", closeProductDetail);
+document.getElementById("cancelProductDetailBtn").addEventListener("click", closeProductDetail);
+document.getElementById("productDetailBackdrop").addEventListener("click", (e) => {
+  if (e.target.id === "productDetailBackdrop") closeProductDetail();
+});
+document.getElementById("detailQuantityInput").addEventListener("input", updateDetailSubtotal);
+document.getElementById("detailAddBtn").addEventListener("click", async () => {
+  const product = state.pendingProduct;
+  if (!product) return;
+  const substitution = state.pendingSubstitution;
+  await addToCart({
+    product_id: product.id,
+    qty: Number(document.getElementById("detailQuantityInput").value),
+    is_ai_substitution: Boolean(substitution),
+    substituted_from_name: substitution ? substitution.name : "",
+    similarity_score: substitution ? substitution.similarity_score : null,
+  });
 });
 
 let sliderDebounce = null;
@@ -523,6 +646,7 @@ document.getElementById("clearCartBtn").addEventListener("click", clearCartAll);
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    closeProductDetail();
     closeAiModal();
     closeCartDrawer();
   }

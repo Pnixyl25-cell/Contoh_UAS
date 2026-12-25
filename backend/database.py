@@ -51,7 +51,10 @@ def init_db(force_reseed: bool = False) -> None:
                 harga INTEGER NOT NULL,
                 stok INTEGER NOT NULL,
                 deskripsi TEXT NOT NULL,
-                tags TEXT NOT NULL
+                tags TEXT NOT NULL,
+                komposisi TEXT NOT NULL DEFAULT '',
+                tanggal_kedaluwarsa TEXT DEFAULT NULL,
+                kedaluwarsa_simulasi INTEGER NOT NULL DEFAULT 0
             );
 
             CREATE TABLE IF NOT EXISTS cart_items (
@@ -66,8 +69,24 @@ def init_db(force_reseed: bool = False) -> None:
             """
         )
 
+        product_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(products)").fetchall()
+        }
+        added_product_metadata = False
+        if "komposisi" not in product_columns:
+            conn.execute("ALTER TABLE products ADD COLUMN komposisi TEXT NOT NULL DEFAULT ''")
+            added_product_metadata = True
+        if "tanggal_kedaluwarsa" not in product_columns:
+            conn.execute("ALTER TABLE products ADD COLUMN tanggal_kedaluwarsa TEXT DEFAULT NULL")
+            added_product_metadata = True
+        if "kedaluwarsa_simulasi" not in product_columns:
+            conn.execute(
+                "ALTER TABLE products ADD COLUMN kedaluwarsa_simulasi INTEGER NOT NULL DEFAULT 0"
+            )
+            added_product_metadata = True
+
         existing_count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-        if force_reseed or existing_count != source_count:
+        if force_reseed or existing_count != source_count or added_product_metadata:
             seed_from_csv(conn)
 
 
@@ -92,13 +111,22 @@ def seed_from_csv(conn: sqlite3.Connection) -> int:
                     int(row["stok"]),
                     row["deskripsi"].strip(),
                     row["tags"].strip(),
+                    (row.get("komposisi") or "").strip(),
+                    (row.get("tanggal_kedaluwarsa") or "").strip() or None,
+                    int(
+                        (row.get("kedaluwarsa_simulasi") or "0").strip().lower()
+                        in {"1", "true", "yes"}
+                    ),
                 )
             )
 
     conn.executemany(
         """
-        INSERT INTO products (id, nama, kategori, subkategori, brand, ukuran, harga, stok, deskripsi, tags)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO products (
+            id, nama, kategori, subkategori, brand, ukuran, harga, stok,
+            deskripsi, tags, komposisi, tanggal_kedaluwarsa, kedaluwarsa_simulasi
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
             nama = excluded.nama,
             kategori = excluded.kategori,
@@ -108,7 +136,10 @@ def seed_from_csv(conn: sqlite3.Connection) -> int:
             harga = excluded.harga,
             stok = excluded.stok,
             deskripsi = excluded.deskripsi,
-            tags = excluded.tags
+            tags = excluded.tags,
+            komposisi = excluded.komposisi,
+            tanggal_kedaluwarsa = excluded.tanggal_kedaluwarsa,
+            kedaluwarsa_simulasi = excluded.kedaluwarsa_simulasi
         """,
         rows,
     )
@@ -126,28 +157,44 @@ def fetch_all_products(
     query: str = "",
     category: str = "",
     out_of_stock_only: bool = False,
+    sort_by: str = "default",
 ) -> list[dict[str, Any]]:
-    """Return products filtered by search text, category, and stock flag."""
-    sql = "SELECT * FROM products WHERE 1=1"
+    """Return products with currently available stock after cart reservations."""
+    reserved_qty = "COALESCE((SELECT SUM(c.qty) FROM cart_items c WHERE c.product_id = p.id), 0)"
+    available_stock = f"MAX(p.stok - {reserved_qty}, 0)"
+    sql = f"SELECT p.*, {available_stock} AS stok_tersedia FROM products p WHERE 1=1"
     params: list[Any] = []
 
     if query:
         like = f"%{query.strip()}%"
-        sql += " AND (nama LIKE ? OR brand LIKE ? OR kategori LIKE ? OR subkategori LIKE ? OR tags LIKE ?)"
+        sql += " AND (p.nama LIKE ? OR p.brand LIKE ? OR p.kategori LIKE ? OR p.subkategori LIKE ? OR p.tags LIKE ?)"
         params.extend([like, like, like, like, like])
 
     if category and category.lower() != "semua":
-        sql += " AND kategori = ?"
+        sql += " AND p.kategori = ?"
         params.append(category.strip())
 
     if out_of_stock_only:
-        sql += " AND stok = 0"
+        sql += f" AND {available_stock} = 0"
 
-    sql += " ORDER BY kategori ASC, subkategori ASC, stok ASC, harga ASC"
+    if sort_by == "expiry_latest":
+        order_by = "CASE WHEN p.tanggal_kedaluwarsa IS NULL THEN 1 ELSE 0 END ASC, p.tanggal_kedaluwarsa DESC"
+    elif sort_by == "expiry_soonest":
+        order_by = "CASE WHEN p.tanggal_kedaluwarsa IS NULL THEN 1 ELSE 0 END ASC, p.tanggal_kedaluwarsa ASC"
+    else:
+        order_by = "p.kategori ASC, p.subkategori ASC, stok_tersedia ASC, p.harga ASC"
+
+    sql += f" ORDER BY {order_by}, p.kategori ASC, p.subkategori ASC, p.nama ASC"
 
     with get_connection() as conn:
         rows = conn.execute(sql, params).fetchall()
-    return [dict(r) for r in rows]
+    products = []
+    for row in rows:
+        product = dict(row)
+        product["stok_total"] = product["stok"]
+        product["stok"] = product.pop("stok_tersedia")
+        products.append(product)
+    return products
 
 
 def fetch_categories() -> list[dict[str, Any]]:
@@ -156,12 +203,13 @@ def fetch_categories() -> list[dict[str, Any]]:
         rows = conn.execute(
             """
             SELECT
-                kategori,
+                p.kategori,
                 COUNT(*) AS total,
-                SUM(CASE WHEN stok = 0 THEN 1 ELSE 0 END) AS habis
-            FROM products
-            GROUP BY kategori
-            ORDER BY kategori ASC
+                SUM(CASE WHEN p.stok - COALESCE(c.qty, 0) <= 0 THEN 1 ELSE 0 END) AS habis
+            FROM products p
+            LEFT JOIN cart_items c ON c.product_id = p.id
+            GROUP BY p.kategori
+            ORDER BY p.kategori ASC
             """
         ).fetchall()
     return [dict(r) for r in rows]
@@ -228,16 +276,21 @@ def add_to_cart(
     is_ai_substitution: bool = False,
     substituted_from_name: str = "",
     similarity_score: float | None = None,
-) -> tuple[bool, str, dict[str, Any]]:
-    """Add an in-stock product to the cart with stock validation."""
+) -> tuple[bool, str, dict[str, Any], int]:
+    """Add an in-stock product to the cart, reporting any unfulfilled quantity."""
     if qty < 1:
-        return False, "Jumlah harus minimal 1.", fetch_cart()
+        return False, "Jumlah harus minimal 1.", fetch_cart(), 0
 
     product = fetch_product_by_id(product_id)
     if not product:
-        return False, "Produk tidak ditemukan.", fetch_cart()
+        return False, "Produk tidak ditemukan.", fetch_cart(), 0
     if product["stok"] <= 0:
-        return False, "Produk sedang stok habis. Gunakan rekomendasi AI untuk mencari pengganti.", fetch_cart()
+        return (
+            False,
+            "Produk sedang stok habis. Gunakan rekomendasi AI untuk mencari pengganti.",
+            fetch_cart(),
+            qty,
+        )
 
     with get_connection() as conn:
         existing = conn.execute(
@@ -245,10 +298,18 @@ def add_to_cart(
             (product_id,),
         ).fetchone()
 
+        cart_qty = existing["qty"] if existing else 0
+        added_qty = min(qty, max(0, product["stok"] - cart_qty))
+        if added_qty == 0:
+            return (
+                False,
+                f"Stok maksimal untuk {product['nama']} ({product['stok']}) sudah ada di keranjang.",
+                fetch_cart(),
+                qty,
+            )
+
         if existing:
-            new_qty = min(existing["qty"] + qty, product["stok"])
-            if new_qty == existing["qty"] and existing["qty"] >= product["stok"]:
-                return False, f"Stok maksimal untuk {product['nama']} adalah {product['stok']}.", fetch_cart()
+            new_qty = existing["qty"] + added_qty
             keep_ai = 1 if (existing["is_ai_substitution"] or is_ai_substitution) else 0
             keep_from = substituted_from_name or existing["substituted_from_name"] or ""
             keep_score = similarity_score if similarity_score is not None else existing["similarity_score"]
@@ -261,7 +322,6 @@ def add_to_cart(
                 (new_qty, keep_ai, keep_from, keep_score, existing["id"]),
             )
         else:
-            capped_qty = min(qty, product["stok"])
             conn.execute(
                 """
                 INSERT INTO cart_items (product_id, qty, is_ai_substitution, substituted_from_name, similarity_score)
@@ -269,7 +329,7 @@ def add_to_cart(
                 """,
                 (
                     product_id,
-                    capped_qty,
+                    added_qty,
                     1 if is_ai_substitution else 0,
                     substituted_from_name,
                     similarity_score,
@@ -277,7 +337,11 @@ def add_to_cart(
             )
         conn.commit()
 
-    return True, f"{product['nama']} ditambahkan ke keranjang.", fetch_cart()
+    unfulfilled_qty = qty - added_qty
+    message = f"{added_qty} dari {qty} {product['nama']} ditambahkan ke keranjang."
+    if unfulfilled_qty:
+        message += f" {unfulfilled_qty} tidak terpenuhi karena stok hanya {product['stok']}."
+    return True, message, fetch_cart(), unfulfilled_qty
 
 
 def update_cart_item_qty(item_id: int, qty: int) -> tuple[bool, str, dict[str, Any]]:

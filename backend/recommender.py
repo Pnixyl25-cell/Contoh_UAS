@@ -19,6 +19,7 @@ import math
 import random
 import re
 from collections import Counter
+from datetime import date
 from typing import Any
 
 # Konfigurasi default model (mudah disesuaikan untuk penelitian/eksperimen)
@@ -27,6 +28,9 @@ DEFAULT_PRICE_WEIGHT = 0.35
 BUDGET_TOLERANCE_PCT = 25.0  # Toleransi rentang harga ±25% dianggap sebanding
 MAX_PRICE_GAP_PCT = 50.0     # Batas keras selisih harga untuk mencegah produk terlalu mahal
 MIN_CONTENT_SIMILARITY = 0.25  # Ambang minimal kemiripan fungsi/konten
+BASE_SCORE_WEIGHT = 0.70
+COMPOSITION_SCORE_WEIGHT = 0.20
+EXPIRY_SCORE_WEIGHT = 0.10
 
 STOPWORDS_ID = {
     "dan",
@@ -145,6 +149,33 @@ class SubstitutionRecommender:
         return max(0.0, 1.0 - rel_diff)
 
     @staticmethod
+    def _composition_similarity(target: dict[str, Any], candidate: dict[str, Any]) -> float | None:
+        target_terms = set(_tokenize(str(target.get("komposisi") or "")))
+        candidate_terms = set(_tokenize(str(candidate.get("komposisi") or "")))
+        if not target_terms or not candidate_terms:
+            return None
+        return len(target_terms & candidate_terms) / len(target_terms | candidate_terms)
+
+    @staticmethod
+    def _parse_expiry_date(product: dict[str, Any]) -> date | None:
+        expiry_raw = product.get("tanggal_kedaluwarsa")
+        if not expiry_raw:
+            return None
+        try:
+            return date.fromisoformat(str(expiry_raw))
+        except ValueError:
+            return None
+
+    @classmethod
+    def _expiry_score(cls, target: dict[str, Any], candidate: dict[str, Any]) -> float | None:
+        target_date = cls._parse_expiry_date(target)
+        candidate_date = cls._parse_expiry_date(candidate)
+        if not target_date or not candidate_date:
+            return None
+        day_difference = (candidate_date - target_date).days
+        return max(0.0, min(1.0, 0.5 + day_difference / 60.0))
+
+    @staticmethod
     def _build_reason(
         target: dict[str, Any],
         candidate: dict[str, Any],
@@ -184,9 +215,12 @@ class SubstitutionRecommender:
         top_k: int = 5,
         content_weight: float = DEFAULT_CONTENT_WEIGHT,
         price_weight: float = DEFAULT_PRICE_WEIGHT,
+        current_products: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any] | None:
         """Return top-K available substitutes for a target product plus RQ 02/03 metrics."""
-        target = self.by_id.get(product_id)
+        products = current_products if current_products is not None else self.products
+        products_by_id = {product["id"]: product for product in products}
+        target = products_by_id.get(product_id)
         if not target:
             return None
 
@@ -199,17 +233,42 @@ class SubstitutionRecommender:
         else:
             cw, pw = cw / total_w, pw / total_w
 
-        candidates = [p for p in self.products if p["id"] != product_id and p["stok"] > 0]
+        today = date.today()
+        candidates = [
+            p
+            for p in products
+            if p["id"] != product_id
+            and p["stok"] > 0
+            and (self._parse_expiry_date(p) is None or self._parse_expiry_date(p) >= today)
+        ]
         scored: list[dict[str, Any]] = []
 
         for cand in candidates:
             content_sim = self._cosine_similarity(product_id, cand["id"])
             price_sim = self._price_proximity(target["harga"], cand["harga"])
-            final_score = (cw * content_sim) + (pw * price_sim)
+            composition_sim = self._composition_similarity(target, cand)
+            expiry_sim = self._expiry_score(target, cand)
+            base_score = (cw * content_sim) + (pw * price_sim)
+            available_signals = [(BASE_SCORE_WEIGHT, base_score)]
+            if composition_sim is not None:
+                available_signals.append((COMPOSITION_SCORE_WEIGHT, composition_sim))
+            if expiry_sim is not None:
+                available_signals.append((EXPIRY_SCORE_WEIGHT, expiry_sim))
+            signal_weight = sum(weight for weight, _ in available_signals)
+            final_score = sum(weight * score for weight, score in available_signals) / signal_weight
 
             price_diff = cand["harga"] - target["harga"]
             price_diff_pct = (price_diff / target["harga"]) * 100.0 if target["harga"] > 0 else 0.0
             within_budget = abs(price_diff_pct) <= BUDGET_TOLERANCE_PCT
+
+            reason = self._build_reason(target, cand, price_diff, price_diff_pct, content_sim)
+            if composition_sim is not None:
+                reason += f" Kemiripan komposisi {composition_sim * 100:.0f}%."
+            if expiry_sim is not None:
+                expiry_comparison = (
+                    "lebih lama" if expiry_sim > 0.5 else "lebih cepat" if expiry_sim < 0.5 else "sama"
+                )
+                reason += f" Kedaluwarsa kandidat {expiry_comparison} dibanding produk awal."
 
             scored.append(
                 {
@@ -217,12 +276,14 @@ class SubstitutionRecommender:
                     "similarity_score": round(final_score * 100, 1),
                     "content_score": round(content_sim * 100, 1),
                     "price_score": round(price_sim * 100, 1),
+                    "composition_score": round(composition_sim * 100, 1) if composition_sim is not None else None,
+                    "expiry_score": round(expiry_sim * 100, 1) if expiry_sim is not None else None,
                     "price_diff": price_diff,
                     "price_diff_pct": round(price_diff_pct, 1),
                     "within_budget": within_budget,
                     "same_subcategory": cand["subkategori"] == target["subkategori"],
                     "same_category": cand["kategori"] == target["kategori"],
-                    "reason": self._build_reason(target, cand, price_diff, price_diff_pct, content_sim),
+                    "reason": reason,
                 }
             )
 
@@ -252,8 +313,12 @@ class SubstitutionRecommender:
                     "avg_price_dev_pct": 0.0,
                     "same_category_rate": 0.0,
                     "within_budget_rate": 0.0,
+                    "avg_composition_score": None,
+                    "avg_expiry_score": None,
                 }
             devs = []
+            composition_scores = []
+            expiry_scores = []
             same_cat = 0
             in_budget = 0
             for entry in items:
@@ -264,11 +329,35 @@ class SubstitutionRecommender:
                     same_cat += 1
                 if dev <= BUDGET_TOLERANCE_PCT:
                     in_budget += 1
+                composition_score = (
+                    entry["composition_score"]
+                    if is_scored
+                    else self._composition_similarity(target, prod)
+                )
+                expiry_score = (
+                    entry["expiry_score"]
+                    if is_scored
+                    else self._expiry_score(target, prod)
+                )
+                if composition_score is not None:
+                    composition_scores.append(composition_score * 100.0 if not is_scored else composition_score)
+                if expiry_score is not None:
+                    expiry_scores.append(expiry_score * 100.0 if not is_scored else expiry_score)
             count = len(items)
             return {
                 "avg_price_dev_pct": round(sum(devs) / count, 1),
                 "same_category_rate": round(same_cat / count * 100.0, 1),
                 "within_budget_rate": round(in_budget / count * 100.0, 1),
+                "avg_composition_score": (
+                    round(sum(composition_scores) / len(composition_scores), 1)
+                    if composition_scores
+                    else None
+                ),
+                "avg_expiry_score": (
+                    round(sum(expiry_scores) / len(expiry_scores), 1)
+                    if expiry_scores
+                    else None
+                ),
             }
 
         return {

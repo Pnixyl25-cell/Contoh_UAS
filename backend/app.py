@@ -84,7 +84,13 @@ class AppHandler(BaseHTTPRequestHandler):
             query = params.get("q", [""])[0]
             category = params.get("category", [""])[0]
             out_of_stock = params.get("out_of_stock", ["false"])[0].lower() in {"1", "true", "yes"}
-            products = fetch_all_products(query=query, category=category, out_of_stock_only=out_of_stock)
+            sort_by = params.get("sort_by", ["default"])[0]
+            products = fetch_all_products(
+                query=query,
+                category=category,
+                out_of_stock_only=out_of_stock,
+                sort_by=sort_by,
+            )
             self._send_json({"products": products, "total": len(products)})
             return
 
@@ -116,6 +122,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 top_k=top_k,
                 content_weight=cw,
                 price_weight=pw,
+                current_products=fetch_all_products(),
             )
             if not result:
                 self._send_json({"error": "Produk tidak ditemukan."}, HTTPStatus.NOT_FOUND)
@@ -151,7 +158,7 @@ class AppHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Payload keranjang tidak valid."}, HTTPStatus.BAD_REQUEST)
             return
 
-        ok, message, cart = add_to_cart(
+        ok, message, cart, unfulfilled_qty = add_to_cart(
             product_id=product_id,
             qty=qty,
             is_ai_substitution=is_ai,
@@ -159,7 +166,12 @@ class AppHandler(BaseHTTPRequestHandler):
             similarity_score=sim_score_val,
         )
         self._send_json(
-            {"ok": ok, "message": message, "cart": cart},
+            {
+                "ok": ok,
+                "message": message,
+                "cart": cart,
+                "unfulfilled_qty": unfulfilled_qty,
+            },
             HTTPStatus.OK if ok else HTTPStatus.BAD_REQUEST,
         )
 
